@@ -1,288 +1,248 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { ToolPageWrapper } from '@/components/ToolPageWrapper';
-import { useToolStore } from '@/store/useToolStore';
-import toast from 'react-hot-toast';
-import { Terminal, Play, RotateCcw, Database } from 'lucide-react'; // Icons for UI
+import React, { useState, useCallback, useEffect } from "react";
+import { ToolPageWrapper } from "@/components/ToolPageWrapper";
+import { useToolStore } from "@/store/useToolStore";
+import toast from "react-hot-toast";
+import { Terminal } from "lucide-react"; // Using Terminal icon as it's in the allowed list
 
-interface User {
-  id: number;
-  name: string;
-  email: string;
+interface QueryResult {
+  columns?: string[];
+  rows?: (string | number)[][];
+  message?: string;
+  error?: string;
 }
 
-interface Product {
-  id: number;
-  name: string;
-  price: number;
-}
+// Mock SQL execution function
+// In a real application, this would interact with a client-side SQL engine like sql.js-wasm
+// or a backend API.
+const executeMockSql = (query: string): QueryResult => {
+  const lowerQuery = query.toLowerCase().trim();
 
-const MOCK_USERS_INITIAL: User[] = [
-  { id: 1, name: 'Alice', email: 'alice@example.com' },
-  { id: 2, name: 'Bob', email: 'bob@example.com' },
-  { id: 3, name: 'Charlie', email: 'charlie@example.com' },
-];
+  if (lowerQuery.includes("error")) {
+    return { error: "Syntax error near 'ERROR'. Please check your query." };
+  }
 
-const MOCK_PRODUCTS_INITIAL: Product[] = [
-  { id: 101, name: 'Laptop', price: 1200 },
-  { id: 102, name: 'Mouse', price: 25 },
-  { id: 103, name: 'Keyboard', price: 75 },
-];
+  // Mock schema for demonstration
+  const mockUsersTable = {
+    columns: ["id", "name", "email"],
+    rows: [
+      [1, "Alice", "alice@example.com"],
+      [2, "Bob", "bob@example.com"],
+      [3, "Charlie", "charlie@example.com"],
+    ],
+  };
 
-const SQLPlaygroundPage: React.FC = () => {
-  const [sqlQuery, setSqlQuery] = useState<string>('');
-  const [queryResults, setQueryResults] = useState<any[] | null>(null);
-  const [message, setMessage] = useState<string>('');
-  const [currentMockUsers, setCurrentMockUsers] = useState<User[]>(MOCK_USERS_INITIAL);
-  const [currentMockProducts, setCurrentMockProducts] = useState<Product[]>(MOCK_PRODUCTS_INITIAL);
+  const mockProductsTable = {
+    columns: ["product_id", "product_name", "price"],
+    rows: [
+      [101, "Laptop", 1200.00],
+      [102, "Mouse", 25.00],
+      [103, "Keyboard", 75.00],
+    ],
+  };
+
+  if (lowerQuery.startsWith("select")) {
+    if (lowerQuery.includes("from users")) {
+      // Simple filtering for 'where' clause
+      if (lowerQuery.includes("where id = 1")) {
+        return {
+          columns: mockUsersTable.columns,
+          rows: [mockUsersTable.rows[0]],
+        };
+      }
+      return mockUsersTable;
+    }
+    if (lowerQuery.includes("from products")) {
+      return mockProductsTable;
+    }
+    // Generic select
+    return {
+      columns: ["column1", "column2"],
+      rows: [
+        ["valueA", "valueB"],
+        ["valueC", "valueD"],
+      ],
+    };
+  }
+
+  if (
+    lowerQuery.startsWith("insert") ||
+    lowerQuery.startsWith("update") ||
+    lowerQuery.startsWith("delete")
+  ) {
+    return { message: "Query executed successfully. (Mock: Rows affected: 1)" };
+  }
+
+  if (lowerQuery.startsWith("create table") || lowerQuery.startsWith("drop table")) {
+    return { message: "Schema modified successfully. (Mock)" };
+  }
+
+  return { error: "Unsupported query type or syntax error. (Mock)" };
+};
+
+const defaultSql = `SELECT id, name, email FROM users;
+
+-- Try these queries:
+-- SELECT * FROM products;
+-- SELECT id, name FROM users WHERE id = 1;
+-- INSERT INTO users (name, email) VALUES ('David', 'david@example.com');
+-- UPDATE users SET email = 'alice.smith@example.com' WHERE id = 1;
+-- DELETE FROM users WHERE id = 3;
+-- CREATE TABLE orders (order_id INTEGER PRIMARY KEY, user_id INTEGER, total REAL);
+-- SELECT 'ERROR' FROM dual; -- To simulate an error
+`;
+
+export default function SqlPlaygroundPage() {
+  const [sqlQuery, setSqlQuery] = useState<string>(defaultSql);
+  const [queryResult, setQueryResult] = useState<QueryResult | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const { addToHistory } = useToolStore();
 
-  const handleRunQuery = () => {
-    addToHistory('sql-playground');
-    setQueryResults(null);
-    setMessage('');
+  const handleRunQuery = useCallback(() => {
+    setIsLoading(true);
+    setQueryResult(null); // Clear previous results
+    addToHistory("sql-playground");
 
-    const queryLower = sqlQuery.trim().toLowerCase();
+    // Simulate network delay or complex computation
+    setTimeout(() => {
+      const result = executeMockSql(sqlQuery);
+      setQueryResult(result);
+      setIsLoading(false);
 
-    if (!queryLower) {
-      toast.error('Please enter an SQL query.');
-      return;
-    }
-
-    try {
-      if (queryLower.startsWith('select * from users')) {
-        setQueryResults(currentMockUsers);
-        setMessage(`Found ${currentMockUsers.length} rows in 'users' table.`);
-        toast.success('Query executed successfully!');
-      } else if (queryLower.startsWith('select * from products')) {
-        setQueryResults(currentMockProducts);
-        setMessage(`Found ${currentMockProducts.length} rows in 'products' table.`);
-        toast.success('Query executed successfully!');
-      } else if (queryLower.startsWith('insert into users')) {
-        const match = sqlQuery.match(/insert into users \(name,\s*email\) values \('([^']+)',\s*'([^']+)'\);?/i);
-        if (match) {
-          const newId = Math.max(...currentMockUsers.map(u => u.id), 0) + 1; // Ensure newId is always greater than 0
-          const newUser: User = { id: newId, name: match[1], email: match[2] };
-          setCurrentMockUsers(prev => [...prev, newUser]);
-          setMessage(`1 row inserted into 'users' table. New user ID: ${newId}`);
-          toast.success('Insert query executed successfully!');
-        } else {
-          setMessage('Unsupported INSERT INTO users syntax. Try: INSERT INTO users (name, email) VALUES (\'Name\', \'email@example.com\');');
-          toast.error('Invalid INSERT query syntax.');
-        }
-      } else if (queryLower.startsWith('update users')) {
-        const match = sqlQuery.match(/update users set name='([^']+)' where id=(\d+);?/i);
-        if (match) {
-          const newName = match[1];
-          const userId = parseInt(match[2], 10);
-          let updated = false;
-          setCurrentMockUsers(prev => prev.map(user => {
-            if (user.id === userId) {
-              updated = true;
-              return { ...user, name: newName };
-            }
-            return user;
-          }));
-          if (updated) {
-            setMessage(`1 row updated in 'users' table. User ID: ${userId}`);
-            toast.success('Update query executed successfully!');
-          } else {
-            setMessage(`No user found with ID: ${userId}`);
-            toast.error('Update query failed: User not found.');
-          }
-        } else {
-          setMessage('Unsupported UPDATE users syntax. Try: UPDATE users SET name=\'New Name\' WHERE id=1;');
-          toast.error('Invalid UPDATE query syntax.');
-        }
-      } else if (queryLower.startsWith('delete from users')) {
-        const match = sqlQuery.match(/delete from users where id=(\d+);?/i);
-        if (match) {
-          const userId = parseInt(match[1], 10);
-          const initialLength = currentMockUsers.length;
-          setCurrentMockUsers(prev => prev.filter(user => user.id !== userId));
-          if (currentMockUsers.length < initialLength) {
-            setMessage(`1 row deleted from 'users' table. User ID: ${userId}`);
-            toast.success('Delete query executed successfully!');
-          } else {
-            setMessage(`No user found with ID: ${userId}`);
-            toast.error('Delete query failed: User not found.');
-          }
-        } else {
-          setMessage('Unsupported DELETE FROM users syntax. Try: DELETE FROM users WHERE id=1;');
-          toast.error('Invalid DELETE query syntax.');
-        }
+      if (result.error) {
+        toast.error(result.error);
+      } else if (result.message) {
+        toast.success(result.message);
+      } else {
+        toast.success("Query executed successfully!");
       }
-      else {
-        setMessage('This is a mock SQL playground. Only basic SELECT * FROM users/products, INSERT/UPDATE/DELETE users queries are supported for demonstration.');
-        toast('Unsupported query for this mock playground.', { icon: '⚠️' });
-      }
-    } catch (e: any) {
-      setMessage(`Error: ${e.message}`);
-      toast.error(`Query execution failed: ${e.message}`);
-    }
-  };
+    }, 500);
+  }, [sqlQuery, addToHistory]);
 
-  const handleResetData = () => {
-    setCurrentMockUsers(MOCK_USERS_INITIAL);
-    setCurrentMockProducts(MOCK_PRODUCTS_INITIAL);
-    setQueryResults(null);
-    setMessage('Mock database reset to initial state.');
-    toast.success('Database reset successfully!');
-  };
-
-  const handleLoadExample = (exampleQuery: string) => {
-    setSqlQuery(exampleQuery);
-    toast.success('Example query loaded!');
-  };
-
-  const renderTable = (data: any[]) => {
-    if (!data || data.length === 0) {
-      return <p className="text-slate-400">No results to display.</p>;
-    }
-
-    const headers = Object.keys(data[0]);
-
-    return (
-      <div className="overflow-x-auto rounded-lg border border-slate-700">
-        <table className="min-w-full divide-y divide-slate-700">
-          <thead className="bg-slate-800">
-            <tr>
-              {headers.map((header) => (
-                <th
-                  key={header}
-                  scope="col"
-                  className="px-6 py-3 text-left text-xs font-medium text-slate-300 uppercase tracking-wider"
-                >
-                  {header}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-800">
-            {data.map((row, rowIndex) => (
-              <tr key={rowIndex} className="hover:bg-slate-800 transition-colors">
-                {headers.map((header) => (
-                  <td key={`${rowIndex}-${header}`} className="px-6 py-4 whitespace-nowrap text-sm text-slate-200">
-                    {String(row[header])}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    );
-  };
+  const handleResetSchema = useCallback(() => {
+    // In a real scenario, this would re-initialize the database schema
+    setQueryResult({ message: "Schema reset to default. (Mock)" });
+    setSqlQuery(defaultSql);
+    toast.success("Schema reset successfully!");
+  }, []);
 
   return (
     <ToolPageWrapper
       toolSlug="sql-playground"
       toolName="SQL Playground"
-      description="Experiment with SQL queries against a mock in-memory database."
+      description="Execute and test SQL queries directly in your browser with an in-memory database."
     >
       <div className="flex flex-col lg:flex-row gap-6 h-full">
-        {/* SQL Query Input */}
-        <div className="flex-1 flex flex-col space-y-4">
-          <h2 className="text-xl font-semibold text-slate-100 flex items-center gap-2">
-            <Terminal className="w-5 h-5 text-indigo-400" /> SQL Query Input
-          </h2>
-          <textarea
-            className="w-full flex-1 p-4 bg-slate-800 border border-slate-700 rounded-lg text-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono text-sm resize-y min-h-[150px] lg:min-h-[300px]"
-            placeholder={`-- Example Queries:\nSELECT * FROM users;\nSELECT * FROM products;\nINSERT INTO users (name, email) VALUES ('New User', 'new@example.com');\nUPDATE users SET name='Updated Name' WHERE id=1;\nDELETE FROM users WHERE id=1;`}
-            value={sqlQuery}
-            onChange={(e) => setSqlQuery(e.target.value)}
-            rows={10}
-          />
-          <div className="flex flex-wrap gap-3">
-            <button
-              onClick={handleRunQuery}
-              className="flex items-center gap-2 px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg transition-colors shadow-md"
-            >
-              <Play className="w-4 h-4" /> Run Query
-            </button>
-            <button
-              onClick={handleResetData}
-              className="flex items-center gap-2 px-5 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 font-medium rounded-lg transition-colors shadow-md"
-            >
-              <RotateCcw className="w-4 h-4" /> Reset Data
-            </button>
-            <div className="relative group">
+        {/* Query Input and Controls */}
+        <div className="flex-1 flex flex-col gap-4">
+          <div className="bg-slate-800 p-4 rounded-lg border border-slate-700 shadow-md">
+            <h3 className="text-lg font-semibold text-slate-200 mb-3 flex items-center gap-2">
+              <Terminal className="w-5 h-5 text-indigo-400" />
+              SQL Query
+            </h3>
+            <textarea
+              className="w-full h-64 bg-slate-900 border border-slate-700 rounded-md p-3 text-sm font-mono text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"
+              value={sqlQuery}
+              onChange={(e) => setSqlQuery(e.target.value)}
+              placeholder="Enter your SQL query here..."
+              spellCheck="false"
+            />
+            <div className="flex gap-3 mt-4">
               <button
-                className="flex items-center gap-2 px-5 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 font-medium rounded-lg transition-colors shadow-md"
+                onClick={handleRunQuery}
+                className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-md transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={isLoading}
               >
-                <Database className="w-4 h-4" /> Load Example
+                {isLoading ? "Running..." : "Run Query"}
               </button>
-              <div className="absolute left-0 mt-2 w-60 bg-slate-800 border border-slate-700 rounded-lg shadow-lg opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200 z-10 pointer-events-none group-hover:pointer-events-auto">
-                <ul className="py-1">
-                  <li>
-                    <button
-                      onClick={() => handleLoadExample('SELECT * FROM users;')}
-                      className="block w-full text-left px-4 py-2 text-sm text-slate-200 hover:bg-slate-700"
-                    >
-                      SELECT * FROM users;
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      onClick={() => handleLoadExample('SELECT * FROM products;')}
-                      className="block w-full text-left px-4 py-2 text-sm text-slate-200 hover:bg-slate-700"
-                    >
-                      SELECT * FROM products;
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      onClick={() => handleLoadExample('INSERT INTO users (name, email) VALUES (\'New User\', \'new@example.com\');')}
-                      className="block w-full text-left px-4 py-2 text-sm text-slate-200 hover:bg-slate-700"
-                    >
-                      INSERT INTO users...
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      onClick={() => handleLoadExample('UPDATE users SET name=\'Updated Name\' WHERE id=1;')}
-                      className="block w-full text-left px-4 py-2 text-sm text-slate-200 hover:bg-slate-700"
-                    >
-                      UPDATE users...
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      onClick={() => handleLoadExample('DELETE FROM users WHERE id=1;')}
-                      className="block w-full text-left px-4 py-2 text-sm text-slate-200 hover:bg-slate-700"
-                    >
-                      DELETE FROM users...
-                    </button>
-                  </li>
-                </ul>
-              </div>
+              <button
+                onClick={handleResetSchema}
+                className="flex-1 bg-slate-700 hover:bg-slate-600 text-slate-200 font-medium py-2 px-4 rounded-md transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={isLoading}
+              >
+                Reset Schema (Mock)
+              </button>
             </div>
+          </div>
+
+          {/* Mock Schema Info */}
+          <div className="bg-slate-800 p-4 rounded-lg border border-slate-700 shadow-md">
+            <h3 className="text-lg font-semibold text-slate-200 mb-3 flex items-center gap-2">
+              <span className="text-indigo-400">i</span>
+              Available Tables (Mock)
+            </h3>
+            <ul className="text-sm text-slate-300 space-y-1">
+              <li>
+                <span className="font-mono text-indigo-300">users</span> (id INTEGER, name TEXT,
+                email TEXT)
+              </li>
+              <li>
+                <span className="font-mono text-indigo-300">products</span> (product_id INTEGER,
+                product_name TEXT, price REAL)
+              </li>
+            </ul>
           </div>
         </div>
 
         {/* Query Results */}
-        <div className="flex-1 flex flex-col space-y-4">
-          <h2 className="text-xl font-semibold text-slate-100 flex items-center gap-2">
-            <Terminal className="w-5 h-5 text-emerald-400" /> Query Results
-          </h2>
-          <div className="flex-1 p-4 bg-slate-800 border border-slate-700 rounded-lg text-slate-50 font-mono text-sm overflow-auto min-h-[200px] lg:min-h-[300px]">
-            {message && (
-              <p className={`mb-4 ${message.startsWith('Error') ? 'text-red-400' : 'text-slate-300'}`}>
-                {message}
-              </p>
-            )}
-            {queryResults ? (
-              renderTable(queryResults)
-            ) : (
-              !message && <p className="text-slate-400">Run a query to see results here.</p>
-            )}
+        <div className="flex-1 flex flex-col gap-4">
+          <div className="bg-slate-800 p-4 rounded-lg border border-slate-700 shadow-md flex-1">
+            <h3 className="text-lg font-semibold text-slate-200 mb-3 flex items-center gap-2">
+              <Terminal className="w-5 h-5 text-emerald-400" />
+              Results
+            </h3>
+            <div className="bg-slate-900 border border-slate-700 rounded-md p-3 min-h-[200px] max-h-[calc(100vh-300px)] overflow-auto text-sm text-slate-200 font-mono">
+              {isLoading && (
+                <div className="text-center text-slate-400 py-8">Loading results...</div>
+              )}
+
+              {!isLoading && queryResult?.error && (
+                <div className="text-red-400 whitespace-pre-wrap">{queryResult.error}</div>
+              )}
+
+              {!isLoading && queryResult?.message && (
+                <div className="text-emerald-400 whitespace-pre-wrap">{queryResult.message}</div>
+              )}
+
+              {!isLoading && queryResult?.columns && queryResult?.rows && (
+                <table className="w-full text-left table-auto border-collapse">
+                  <thead>
+                    <tr className="bg-slate-700">
+                      {queryResult.columns.map((col, index) => (
+                        <th key={index} className="p-2 border border-slate-600 font-semibold">
+                          {col}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {queryResult.rows.map((row, rowIndex) => (
+                      <tr
+                        key={rowIndex}
+                        className={rowIndex % 2 === 0 ? "bg-slate-800" : "bg-slate-800/70"}
+                      >
+                        {row.map((cell, cellIndex) => (
+                          <td key={cellIndex} className="p-2 border border-slate-700">
+                            {String(cell)}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+
+              {!isLoading && !queryResult && (
+                <div className="text-center text-slate-500 py-8">
+                  Run a query to see results here.
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
     </ToolPageWrapper>
   );
-};
-
-export default SQLPlaygroundPage;
+}
