@@ -15,22 +15,6 @@ import {
   Clock,
   Key,
   Search,
-  Type,
-  Image,
-  Table, // Added for CSV/SQL
-  Database, // Added for SQL
-  ScrollText, // For Lorem Ipsum
-  SquareCode, // For HTML/CSS/JS
-  Brackets, // For JSON/XML
-  Link, // For URL
-  Eye, // For Preview
-  Bot, // For Robots.txt
-  Map, // For Sitemap
-  Cpu, // For UUID
-  Lock, // For Password
-  MessageSquare, // For Markdown
-  Network, // For HTTP Headers
-  Webhook, // For Websocket
 } from "lucide-react";
 
 export interface Tool {
@@ -42,275 +26,220 @@ export interface Tool {
 }
 
 export const tools: Tool[] = [
-  // Converters & Encoders
-  {
-    slug: "base64-encoder-decoder",
-    name: "Base64 Encoder / Decoder",
-    category: "Converters & Encoders",
-    path: "/tools/base64-encoder-decoder",
-    description: "Encode and decode Base64 strings.",
-  },
-  {
-    slug: "base64-image-encoder-decoder",
-    name: "Base64 Image Encoder / Decoder",
-    category: "Converters & Encoders",
-    path: "/tools/base64-image-encoder-decoder",
-    description: "Encode and decode images to/from Base64.",
-  },
-  {
-    slug: "url-encoder-decoder",
-    name: "URL Encoder / Decoder",
-    category: "Converters & Encoders",
-    path: "/tools/url-encoder-decoder",
-    description: "Encode and decode URL components.",
-  },
-  {
-    slug: "case-converter",
-    name: "Case Converter",
-    category: "Converters & Encoders",
-    path: "/tools/day-7-implement-case-converter-lorem-ipsum-generator-tools", // This path needs to be updated if the tool gets its own page
-    description: "Convert text between different cases (e.g., camelCase, snake_case).",
-  },
-  {
-    slug: "unix-timestamp-epoch-converter",
-    name: "Unix Timestamp & Epoch Converter",
-    category: "Converters & Encoders",
-    path: "/tools/unix-timestamp-epoch-converter",
-    description: "Convert Unix timestamps to human-readable dates and vice versa.",
-  },
-
-  // Generators
-  {
-    slug: "hash-generator",
-    name: "Hash Generator",
-    category: "Generators",
-    path: "/tools/hash-generator",
-    description: "Generate various cryptographic hashes (MD5, SHA1, SHA256, etc.).",
-  },
-  {
-    slug: "uuid-generator",
-    name: "UUID Generator",
-    category: "Generators",
-    path: "/tools/day-6-implement-uuid-password-generator-tools", // This path needs to be updated if the tool gets its own page
-    description: "Generate universally unique identifiers (UUIDs).",
-  },
-  {
-    slug: "password-generator",
-    name: "Password Generator",
-    category: "Generators",
-    path: "/tools/day-6-implement-uuid-password-generator-tools", // This path needs to be updated if the tool gets its own page
-    description: "Generate strong, random passwords.",
-  },
-  {
-    slug: "cron-expression-builder",
-    name: "Cron Expression Builder",
-    category: "Generators",
-    path: "/tools/cron-expression-builder",
-    description: "Build and visualize cron job schedules.",
-  },
-  {
-    slug: "lorem-ipsum-generator",
-    name: "Lorem Ipsum Generator",
-    category: "Generators",
-    path: "/tools/day-7-implement-case-converter-lorem-ipsum-generator-tools", // This path needs to be updated if the tool gets its own page
-    description: "Generate placeholder text for your designs and prototypes.",
-  },
-  {
-    slug: "meta-tag-generator",
-    name: "Meta Tag Generator",
-    category: "Generators",
-    path: "/tools/meta-tag-generator",
-    description: "Generate essential meta tags for SEO and social media.",
-  },
-  {
-    slug: "meta-tag-generator-og-preview",
-    name: "Open Graph Preview",
-    category: "Generators",
-    path: "/tools/meta-tag-generator-og-preview",
-    description: "Preview how your links will appear on social media.",
-  },
-  {
-    slug: "robots-txt-generator",
-    name: "Robots.txt Generator",
-    category: "Generators",
-    path: "/tools/robots-txt-generator",
-    description: "Create a robots.txt file to manage crawler access.",
-  },
-  {
-    slug: "sitemap-xml-generator",
-    name: "Sitemap XML Generator",
-    category: "Generators",
-    path: "/tools/sitemap-xml-generator",
-    description: "Generate an XML sitemap for your website.",
-  },
-  {
-    slug: "css-shadow-generator",
-    name: "CSS Shadow Generator",
-    category: "Generators",
-    path: "/tools/day-4-implement-css-shadow-gradient-generator-tools", // This path needs to be updated if the tool gets its own page
-    description: "Generate complex CSS box and text shadows.",
-  },
-  {
-    slug: "css-gradient-generator",
-    name: "CSS Gradient Generator",
-    category: "Generators",
-    path: "/tools/day-4-implement-css-shadow-gradient-generator-tools", // This path needs to be updated if the tool gets its own page
-    description: "Create beautiful CSS linear and radial gradients.",
-  },
-
-  // Formatters & Validators
+  // Formatters & Converters
   {
     slug: "json-formatter",
-    name: "JSON Formatter",
-    category: "Formatters & Validators",
+    name: "JSON Formatter & Validator",
+    category: "Formatters & Converters",
     path: "/tools/json-formatter",
-    description: "Format and validate JSON data.",
-  },
-  {
-    slug: "xml-formatter",
-    name: "XML Formatter",
-    category: "Formatters & Validators",
-    path: "/tools/xml-formatter",
-    description: "Format and validate XML data.",
-  },
-  {
-    slug: "html-formatter",
-    name: "HTML Formatter",
-    category: "Formatters & Validators",
-    path: "/tools/html-formatter",
-    description: "Format and beautify HTML code.",
+    description: "Format, validate, and inspect JSON payloads with error pinpointing.",
   },
   {
     slug: "sql-formatter",
     name: "SQL Formatter",
-    category: "Formatters & Validators",
+    category: "Formatters & Converters",
     path: "/tools/sql-formatter",
-    description: "Format and beautify SQL queries.",
+    description: "Pretty print and standardize SQL queries across dialects.",
+  },
+  {
+    slug: "html-formatter",
+    name: "HTML Formatter",
+    category: "Formatters & Converters",
+    path: "/tools/html-formatter",
+    description: "Clean up and beautify messy HTML markup structures.",
+  },
+  {
+    slug: "xml-formatter",
+    name: "XML Formatter",
+    category: "Formatters & Converters",
+    path: "/tools/xml-formatter",
+    description: "Format and indent XML documents for clear readability.",
   },
   {
     slug: "yaml-formatter",
-    name: "YAML Formatter",
-    category: "Formatters & Validators",
+    name: "YAML Formatter & Validator",
+    category: "Formatters & Converters",
     path: "/tools/yaml-formatter",
-    description: "Format and validate YAML data.",
+    description: "Validate syntax and format YAML configuration files.",
+  },
+  {
+    slug: "csv-viewer-converter",
+    name: "CSV Viewer & Converter",
+    category: "Formatters & Converters",
+    path: "/tools/csv-viewer-converter",
+    description: "View CSV datasets in interactive tables and convert to JSON/Markdown.",
+  },
+  {
+    slug: "base64-encoder-decoder",
+    name: "Base64 Encoder/Decoder",
+    category: "Formatters & Converters",
+    path: "/tools/base64-encoder-decoder",
+    description: "Encode text and files to Base64 or decode back securely.",
+  },
+  {
+    slug: "url-encoder-decoder",
+    name: "URL Encoder/Decoder",
+    category: "Formatters & Converters",
+    path: "/tools/url-encoder-decoder",
+    description: "Percent-encode or decode URL strings and query parameters.",
+  },
+  {
+    slug: "unix-timestamp-epoch-converter",
+    name: "Unix Timestamp & Epoch Converter",
+    category: "Formatters & Converters",
+    path: "/tools/unix-timestamp-epoch-converter",
+    description: "Convert epoch timestamps to human-readable dates and vice-versa.",
+  },
+
+  // Security & Cryptography
+  {
+    slug: "hash-generator",
+    name: "Hash Generator",
+    category: "Security & Cryptography",
+    path: "/tools/hash-generator",
+    description: "Generate MD5, SHA-256, SHA-512, and HMAC cryptographic hashes.",
   },
   {
     slug: "hash-verifier",
     name: "Hash Verifier",
-    category: "Formatters & Validators",
+    category: "Security & Cryptography",
     path: "/tools/hash-verifier",
-    description: "Verify the integrity of files using hash comparison.",
+    description: "Compare and verify cryptographic file or text checksums.",
   },
   {
     slug: "jwt-decoder",
     name: "JWT Decoder",
-    category: "Formatters & Validators",
+    category: "Security & Cryptography",
     path: "/tools/jwt-decoder",
-    description: "Decode and inspect JSON Web Tokens.",
+    description: "Inspect JSON Web Token headers, payloads, and signatures.",
   },
   {
-    slug: "regex-tester-generator",
-    name: "Regex Tester & Generator",
-    category: "Formatters & Validators",
-    path: "/tools/regex-tester-generator",
-    description: "Test and build regular expressions.",
+    slug: "uuid-password-generator",
+    name: "UUID & Password Generator",
+    category: "Security & Cryptography",
+    path: "/tools/uuid-password-generator",
+    description: "Generate cryptographically secure random passwords and UUIDs (v1/v4).",
   },
 
-  // Web & Network
+  // Generators & Builders
+  {
+    slug: "meta-tag-generator",
+    name: "Meta Tag Generator & Social Preview",
+    category: "Generators & Builders",
+    path: "/tools/meta-tag-generator",
+    description: "Create optimized SEO meta tags and social media cards with live preview.",
+  },
+  {
+    slug: "robots-txt-generator",
+    name: "Robots.txt Generator",
+    category: "Generators & Builders",
+    path: "/tools/robots-txt-generator",
+    description: "Build robust crawler rules and robots.txt files for search engines.",
+  },
+  {
+    slug: "sitemap-xml-generator",
+    name: "Sitemap XML Generator",
+    category: "Generators & Builders",
+    path: "/tools/sitemap-xml-generator",
+    description: "Generate XML sitemaps for website indexing and SEO.",
+  },
+  {
+    slug: "cron-expression-builder",
+    name: "Cron Expression Builder",
+    category: "Generators & Builders",
+    path: "/tools/cron-expression-builder",
+    description: "Build, test, and understand cron schedules with plain English descriptions.",
+  },
+  {
+    slug: "css-shadow-gradient-generator",
+    name: "CSS Box Shadow & Gradient Generator",
+    category: "Generators & Builders",
+    path: "/tools/css-shadow-gradient-generator",
+    description: "Design custom CSS box shadows and gradients with live visual preview.",
+  },
+  {
+    slug: "case-converter-lorem-ipsum-generator",
+    name: "Case Converter & Lorem Ipsum Generator",
+    category: "Generators & Builders",
+    path: "/tools/case-converter-lorem-ipsum-generator",
+    description: "Transform text casing (camelCase, snake_case, etc.) and generate placeholder text.",
+  },
+
+  // Network & APIs
   {
     slug: "http-header-viewer",
-    name: "HTTP Header Viewer",
-    category: "Web & Network",
+    name: "HTTP Header Inspector",
+    category: "Network & APIs",
     path: "/tools/http-header-viewer",
-    description: "View HTTP headers of any URL.",
+    description: "Inspect incoming and outgoing HTTP request/response headers.",
   },
   {
     slug: "websocket-tester",
     name: "WebSocket Tester",
-    category: "Web & Network",
+    category: "Network & APIs",
     path: "/tools/websocket-tester",
-    description: "Connect and test WebSocket endpoints.",
+    description: "Connect to WebSocket servers, send messages, and monitor real-time frames.",
   },
 
-  // Image & Design
+  // Inspection & Visualizers
   {
-    slug: "color-picker",
-    name: "Color Picker",
-    category: "Image & Design",
-    path: "/tools/color-picker",
-    description: "Pick colors and convert between formats (HEX, RGB, HSL).",
+    slug: "markdown-live-preview",
+    name: "Markdown Live Preview",
+    category: "Inspection & Visualizers",
+    path: "/tools/markdown-live-preview",
+    description: "Write Markdown and preview rendered HTML output side-by-side.",
   },
   {
     slug: "svg-optimizer-viewer",
     name: "SVG Optimizer & Viewer",
-    category: "Image & Design",
+    category: "Inspection & Visualizers",
     path: "/tools/svg-optimizer-viewer",
-    description: "Optimize and view SVG files.",
+    description: "Optimize SVG markup, minify file size, and inspect vector graphics.",
   },
-
-  // Data & Database
   {
-    slug: "csv-viewer-converter",
-    name: "CSV Viewer / Converter",
-    category: "Data & Database",
-    path: "/tools/csv-viewer-converter",
-    description: "View, edit, and convert CSV data.",
+    slug: "color-picker",
+    name: "Color Picker & Palette Generator",
+    category: "Inspection & Visualizers",
+    path: "/tools/color-picker",
+    description: "Pick colors, convert between HEX/RGB/HSL, and generate harmonious palettes.",
+  },
+  {
+    slug: "regex-tester-generator",
+    name: "Regex Tester & Matcher",
+    category: "Inspection & Visualizers",
+    path: "/tools/regex-tester-generator",
+    description: "Test regular expressions against test strings with real-time match highlighting.",
   },
   {
     slug: "sql-playground",
     name: "SQL Playground",
-    category: "Data & Database",
+    category: "Inspection & Visualizers",
     path: "/tools/sql-playground",
-    description: "Execute and test SQL queries directly in your browser.",
-  },
-  // Markdown
-  {
-    slug: "markdown-live-preview",
-    name: "Markdown Live Preview",
-    category: "Text",
-    path: "/tools/markdown-live-preview",
-    description: "Write Markdown and see the rendered HTML in real-time.",
-  },
-
-  // Special Pages (not tools, but part of the navigation)
-  {
-    slug: "favorites",
-    name: "Favorites",
-    category: "App",
-    path: "/tools/favorites",
-    description: "Your favorite tools for quick access.",
-  },
-  {
-    slug: "history",
-    name: "History",
-    category: "App",
-    path: "/tools/history",
-    description: "Recently used tools.",
+    description: "Write, test, and execute SQL queries against simulated relational tables.",
   },
 ];
 
 export function toolsByCategory(): Record<string, Tool[]> {
-  const categories: Record<string, Tool[]> = {};
-  tools.forEach((tool) => {
-    if (!categories[tool.category]) {
-      categories[tool.category] = [];
+  const map: Record<string, Tool[]> = {};
+  for (const tool of tools) {
+    if (!map[tool.category]) {
+      map[tool.category] = [];
     }
-    categories[tool.category].push(tool);
-  });
-  return categories;
+    map[tool.category].push(tool);
+  }
+  return map;
+}
+
+export function searchTools(query: string): Tool[] {
+  const q = query.toLowerCase();
+  return tools.filter(
+    (t) =>
+      t.name.toLowerCase().includes(q) ||
+      t.description.toLowerCase().includes(q) ||
+      t.category.toLowerCase().includes(q)
+  );
 }
 
 export function getToolBySlug(slug: string): Tool | undefined {
-  return tools.find((tool) => tool.slug === slug);
+  return tools.find((t) => t.slug === slug);
 }
-
-export const categoryIcons: Record<string, React.ElementType> = {
-  "Converters & Encoders": Binary,
-  Generators: Sparkles,
-  "Formatters & Validators": Code,
-  "Web & Network": Network,
-  "Image & Design": Palette,
-  "Data & Database": Database,
-  Text: FileText,
-  App: Layers, // For Favorites/History
-};
